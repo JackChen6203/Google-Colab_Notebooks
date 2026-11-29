@@ -22,6 +22,7 @@ cell('markdown', '''# Krea2 PromptDB — Google Drive + Cloudflare
 直接載入 Drive 已有 JSON；Krea2 優先 prompts_krea2.json，Illustrious 優先 prompts.json。不生成提示庫檔案。
 提示庫、工作流與自行上傳的模型一律從 Drive 讀取，不會跳出選檔視窗。
 Cloudflare 連結公開此 runtime 的 ComfyUI；停止 runtime 後網址失效。
+MiniMax H3 兩階段圖生影片會匯入至 PromptDB-Drive，首次使用前請依 [MiniMax H3 指南](https://github.com/JackChen6203/Google-Colab_Notebooks/blob/codex/colab-promptdb/promptdb_colab/MINIMAX_H3.md) 準備模型與自訂節點。
 ''')
 cell('code', '''# @title 1. 選項與環境安裝
 store_models_on_drive = True # @param {type:"boolean"}
@@ -63,6 +64,11 @@ for example in (REPO / 'promptdb_colab/examples/workflows').glob('*.json'):
     destination = PRIVATE / 'workflows' / example.name
     if not destination.exists():
         destination.write_bytes(example.read_bytes())
+minimax_h3 = module('minimax_h3')
+try:
+    print('MiniMax H3 workflow:', minimax_h3.seed(PRIVATE / 'workflows'), flush=True)
+except (OSError, ValueError) as error:
+    print('MiniMax H3 工作流匯入失敗，繼續啟動 PromptDB：', error, flush=True)
 print('Persistent workflow files:', [p.name for p in (PRIVATE / 'workflows').glob('*.json')])
 if store_models_on_drive:
     setup.configure_model_cache(COMFY, PRIVATE / 'models')
